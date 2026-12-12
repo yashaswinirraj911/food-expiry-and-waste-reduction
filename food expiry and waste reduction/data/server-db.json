@@ -1,0 +1,59 @@
+{
+  "products": [
+    {
+      "id": "item-1796908775241-ysg8",
+      "name": "curd",
+      "brand": "",
+      "barcode": "",
+      "category": "Dairy",
+      "quantity": 1,
+      "unit": "500g",
+      "purchaseDate": "2026-12-10",
+      "expiryDate": "2026-12-12",
+      "storageLocation": "Refrigerator",
+      "unitPrice": 28,
+      "lowStockThreshold": 1,
+      "imageUrl": "",
+      "ingredients": "",
+      "packaging": "",
+      "sourceApi": "Manual",
+      "createdAt": 1796908775241
+    },
+    {
+      "id": "item-1796907976643-43gm",
+      "name": "Ginger Crystallized In Dark Chocolate",
+      "brand": "Chocolove",
+      "barcode": "0716270001660",
+      "category": "Fruits",
+      "quantity": 3.2,
+      "unit": "g",
+      "purchaseDate": "2026-12-10",
+      "expiryDate": "2027-01-22",
+      "storageLocation": "Crisper Drawer",
+      "unitPrice": 0,
+      "lowStockThreshold": 2,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/071/627/000/1660/front_en.41.400.jpg",
+      "ingredients": "dark chocolate (cocoa liquor*, sugar, cocoa butter*, soy lecithin, vanilla), crystallized ginger (ginger, sugar)",
+      "packaging": "PpFilm-packet",
+      "sourceApi": "Open Food Facts",
+      "createdAt": 1796907976643
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-1796907611289-ru0",
+      "type": "consumed",
+      "productName": "lays",
+      "category": "Snacks & Confectionery",
+      "quantity": 1,
+      "unit": "1",
+      "amount": 4,
+      "timestamp": "2026-12-10T13:00:11.289Z"
+    }
+  ],
+  "settings": {
+    "key": "preferences",
+    "nearExpiryDays": 3,
+    "currency": "€"
+  }
+}
