@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#15803d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FreshGuard AI">
+  <meta name="description" content="Smart Food Expiry Prediction and Waste Minimization System — AI & ML Engineering Mini Project Dashboard for tracking food expiry, FEFO prioritization, and waste reduction.">
+  <title>Smart Food Expiry Prediction &amp; Waste Minimization System</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/services/i18nService.js"></script>
+  <script defer src="js/components/illustrations.js"></script>
+  <script defer src="js/services/inventoryService.js"></script>
+  <script defer src="js/services/mlPredictionService.js"></script>
+  <script defer src="js/services/productLookupService.js"></script>
+  <script defer src="js/services/ocrService.js"></script>
+  <script defer src="js/services/scannerService.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skip_to_main">Skip to main content</a>
+
+  <div class="app-shell">
+    <!-- Desktop / Tablet Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
+            <path d="M25.5 11.5C19 11.5 13.5 15.2 12 22C15.5 22.8 20.5 21.5 23.5 17.5C24.8 15.8 25.5 13.6 25.5 11.5Z" fill="#FFFFFF"/>
+            <path d="M12 22C11.2 24 10.8 25.5 10.5 26.8M12 22C14.8 19.2 18.2 16.8 21.5 15.2" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#16A34A"/>
+                <stop offset="1" stop-color="#15803D"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" data-i18n="brand_name">FreshGuard AI</span>
+          <span class="brand-sub" data-i18n="brand_sub">Food Waste Minimization</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <ul class="nav-list" role="list">
+          <li>
+            <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_dashboard">Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="inventory">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_inventory">Inventory Management</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="add-product">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_add_product">Add Food Product</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="scanner">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><path d="M8 8v1"/><path d="M12 8v1"/><path d="M16 8v1"/><path d="M8 15v1"/><path d="M12 15v1"/><path d="M16 15v1"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_scanner">QR / Barcode Scanner</span>
+              <span class="nav-pill" data-i18n="nav_ready">Ready</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="notifications">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_notifications">Expiry Notifications</span>
+              <span class="nav-badge" id="sidebar-alert-count">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="analytics">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_analytics">Analytics and Reports</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-view="settings">
+              <span class="nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+              <span class="nav-label" data-i18n="nav_settings">Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="ml-status-card">
+          <div class="ml-status-header">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span data-i18n="ml_engine_title">AI/ML Prediction Engine</span>
+          </div>
+          <p class="ml-status-text" data-i18n="ml_engine_desc">Open Food Facts API, Cloud Sync &amp; FEFO spoilage prediction active.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="topbar-title-group">
+            <p class="project-kicker" data-i18n="app_kicker">AI &amp; ML Engineering Mini Project</p>
+            <h1 class="project-title" data-i18n="app_title">Smart Food Expiry Prediction &amp; Waste Minimization System</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="lang-selector" title="Select language" data-i18n-title="language_label">
+            <span class="lang-globe" aria-hidden="true">🌐</span>
+            <label for="language-select" class="visually-hidden" data-i18n="language_label">Select language</label>
+            <select id="language-select" name="language" aria-label="Select language" data-i18n-aria-label="language_label">
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="hi">हिन्दी</option>
+              <option value="te">తెలుగు</option>
+              <option value="ta">தமிழ்</option>
+              <option value="ml">മലയാളം</option>
+            </select>
+          </div>
+
+          <div class="today-chip" id="today-date-chip" title="Current monitoring date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span id="today-date-label">Today</span>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm install-app-btn" id="install-app-btn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-i18n="install_app">Install App</span>
+          </button>
+
+          <button type="button" class="icon-btn mobile-scan-shortcut" id="topbar-scan-btn" aria-label="Open QR / Barcode Scanner" title="Scan Barcode / QR" data-i18n-aria-label="nav_scanner" data-i18n-title="nav_scanner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          </button>
+
+          <button type="button" class="icon-btn alert-bell-btn" id="topbar-alert-btn" aria-label="View expiry notifications" data-i18n-aria-label="nav_notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="bell-badge" id="topbar-alert-count">0</span>
+          </button>
+
+          <button type="button" class="btn btn-primary" id="open-add-modal-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="add_food_product">Add Food Product</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content" tabindex="-1">
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="app-view is-active" aria-labelledby="dashboard-heading">
+          <div class="view-header-row">
+            <div>
+              <h2 id="dashboard-heading" class="section-heading" data-i18n="dashboard_heading">Dashboard Overview</h2>
+              <p class="section-subtitle" data-i18n="dashboard_subtitle">Monitor food shelf-life, minimize spoilage, and prioritize consumption using First Expiry, First Out (FEFO).</p>
+            </div>
+            <div class="status-legend" aria-label="Expiry status indicators">
+              <span class="legend-item"><span class="legend-dot fresh"></span> <span data-i18n="status_fresh">Fresh</span></span>
+              <span class="legend-item"><span class="legend-dot expiring"></span> <span data-i18n="status_expiring_soon">Expiring Soon</span></span>
+              <span class="legend-item"><span class="legend-dot expired"></span> <span data-i18n="status_expired">Expired</span></span>
+            </div>
+          </div>
+
+          <!-- A. Dashboard Overview: 4 Summary Cards -->
+          <section class="kpi-grid" aria-label="Inventory summary metrics">
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              </div>
+              <div class="kpi-body">
+                <p class="kpi-label" data-i18n="kpi_total_items">Total Inventory Items</p>
+                <p class="kpi-value" id="kpi-total-items">0</p>
+                <p class="kpi-meta" id="kpi-total-meta">Registered food products</p>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-icon-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="kpi-body">
+                <p class="kpi-label" data-i18n="kpi_total_value">Total Inventory Value</p>
+                <p class="kpi-value" id="kpi-total-value">$0.00</p>
+                <p class="kpi-meta" id="kpi-value-meta">Estimated available stock</p>
+              </div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-icon kpi-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M3.6 15h16.8a1.5 1.5 0 0 0 1.3-2.25L13.3 4.25a1.5 1.5 0 0 0-2.6 0L2.3 12.75A1.5 1.5 0 0 0 3.6 15Z"/></svg>
+              </div>
+              <div class="kpi-body">
+                <p class="kpi-label" data-i18n="kpi_low_stock">Low Stock</p>
+                <p class="kpi-value" id="kpi-low-stock">0</p>
+                <p class="kpi-meta" id="kpi-low-meta">Products needing restock</p>
+              </div>
+            </article>
+
+            <article class="kpi-card kpi-card-alert">
+              <div class="kpi-icon kpi-icon-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="kpi-body">
+                <p class="kpi-label" data-i18n="kpi_near_expiry">Near Expiry</p>
+                <p class="kpi-value" id="kpi-near-expiry">0</p>
+                <p class="kpi-meta" id="kpi-expiry-meta">Approaching expiry date</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- Expiry Alert Banner -->
+          <div id="expiry-alert-banner" class="alert-banner" role="region" aria-label="Expiry alerts" hidden>
+            <div class="alert-banner-content">
+              <span class="alert-banner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <div>
+                <p class="alert-banner-title" id="alert-banner-title">Expiry Attention Required</p>
+                <p class="alert-banner-desc" id="alert-banner-desc"></p>
+              </div>
+            </div>
+            <div class="alert-banner-actions">
+              <button type="button" class="btn btn-sm btn-outline-dark" id="banner-filter-expiring-btn" data-i18n="banner_filter_btn">Filter Near Expiry</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="banner-view-alerts-btn" data-i18n="banner_alerts_btn">View All Alerts</button>
+            </div>
+          </div>
+
+          <!-- D. FEFO Recommendation Panel -->
+          <section class="fefo-section card" aria-labelledby="fefo-heading">
+            <div class="card-header">
+              <div class="fefo-title-wrap">
+                <span class="fefo-badge" data-i18n="fefo_badge">FEFO Engine</span>
+                <div>
+                  <h3 id="fefo-heading" class="card-title" data-i18n="fefo_heading">First Expiry, First Out (FEFO) Recommendations</h3>
+                  <p class="card-subtitle" id="fefo-subtitle-text">Consume or dispatch these items first to prevent spoilage and save <strong id="fefo-at-risk-value">$0.00</strong> in stock value.</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="apply-fefo-sort-btn" data-i18n="fefo_sort_btn">Sort Inventory by FEFO</button>
+            </div>
+            <div class="fefo-grid" id="fefo-recommendations-list">
+              <!-- Populated dynamically by js/app.js -->
+            </div>
+          </section>
+
+          <!-- B. Time-Sensitive Inventory Controls & Grid -->
+          <section class="inventory-section" aria-labelledby="time-sensitive-heading">
+            <div class="section-toolbar">
+              <div>
+                <h3 id="time-sensitive-heading" class="section-heading-sm" data-i18n="time_sensitive_heading">Time-Sensitive Inventory</h3>
+                <p class="section-subtitle-sm" id="inventory-showing-count">Showing 0 products</p>
+              </div>
+
+              <search class="filter-bar">
+                <form id="dashboard-filter-form" class="filter-controls" role="search">
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <label for="search-input" class="visually-hidden" data-i18n="search_placeholder">Search food products</label>
+                    <input type="search" id="search-input" name="q" placeholder="Search product, category, or storage..." data-i18n-placeholder="search_placeholder" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  </div>
+
+                  <div class="filter-select-group">
+                    <label for="status-filter" class="visually-hidden" data-i18n="filter_all_statuses">Filter by expiry status</label>
+                    <select id="status-filter" name="status">
+                      <option value="all" data-i18n="filter_all_statuses">All Statuses</option>
+                      <option value="fresh" data-i18n="filter_fresh">Fresh (Green)</option>
+                      <option value="expiring-soon" data-i18n="filter_expiring">Expiring Soon (Yellow)</option>
+                      <option value="expired" data-i18n="filter_expired">Expired (Red)</option>
+                      <option value="low-stock" data-i18n="filter_low_stock">Low Stock</option>
+                    </select>
+
+                    <label for="location-filter" class="visually-hidden" data-i18n="filter_all_locations">Filter by storage location</label>
+                    <select id="location-filter" name="location">
+                      <option value="all" data-i18n="filter_all_locations">All Storage Locations</option>
+                      <option value="Refrigerator" data-i18n="loc_Refrigerator">Refrigerator</option>
+                      <option value="Crisper Drawer" data-i18n="loc_Crisper Drawer">Crisper Drawer</option>
+                      <option value="Freezer" data-i18n="loc_Freezer">Freezer</option>
+                      <option value="Pantry" data-i18n="loc_Pantry">Pantry</option>
+                      <option value="Countertop" data-i18n="loc_Countertop">Countertop</option>
+                    </select>
+
+                    <label for="sort-select" class="visually-hidden" data-i18n="sort_fefo">Sort products</label>
+                    <select id="sort-select" name="sort">
+                      <option value="fefo" data-i18n="sort_fefo">Sort: FEFO (Earliest Expiry)</option>
+                      <option value="name" data-i18n="sort_name">Sort: Name (A-Z)</option>
+                      <option value="value-desc" data-i18n="sort_value_desc">Sort: Highest Value</option>
+                      <option value="newest" data-i18n="sort_newest">Sort: Recently Added</option>
+                    </select>
+                  </div>
+                </form>
+              </search>
+            </div>
+
+            <div class="product-grid" id="product-cards-grid">
+              <!-- Food product cards rendered dynamically -->
+            </div>
+
+            <div class="empty-state card" id="dashboard-empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <h4 id="empty-state-title">No food products in inventory</h4>
+              <p id="empty-state-desc">Scan a real product barcode using your camera or register a food item manually to start tracking expiry dates.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-secondary" id="reset-filters-btn" hidden data-i18n="btn_reset_filters">Reset Filters</button>
+                <button type="button" class="btn btn-secondary" id="empty-scan-btn" data-i18n="btn_scan_barcode">Scan Barcode</button>
+                <button type="button" class="btn btn-primary" id="empty-add-btn" data-i18n="add_food_product">Add Food Product</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ==================== VIEW 2: INVENTORY MANAGEMENT ==================== -->
+        <section id="view-inventory" class="app-view" aria-labelledby="inventory-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="inventory-view-heading" class="section-heading" data-i18n="inventory_heading">Inventory Management</h2>
+              <p class="section-subtitle" data-i18n="inventory_subtitle">Structured tabular registry with batch values, storage zones, quick consumption, edit, and delete controls.</p>
+            </div>
+            <div class="header-btn-group">
+              <button type="button" class="btn btn-secondary" id="export-csv-btn" data-i18n="btn_export_csv">Export CSV</button>
+              <button type="button" class="btn btn-primary" id="inventory-add-btn" data-i18n="add_product_short">+ Add Product</button>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="th_product">Product</th>
+                    <th scope="col" data-i18n="th_category">Category</th>
+                    <th scope="col" data-i18n="th_quantity">Quantity</th>
+                    <th scope="col" data-i18n="th_purchase_date">Purchase Date</th>
+                    <th scope="col" data-i18n="th_expiry_date">Expiry Date</th>
+                    <th scope="col" data-i18n="th_remaining">Remaining</th>
+                    <th scope="col" data-i18n="th_storage">Storage</th>
+                    <th scope="col" data-i18n="th_status">Status</th>
+                    <th scope="col" data-i18n="th_value">Est. Value</th>
+                    <th scope="col" class="text-right" data-i18n="th_actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="inventory-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: ADD FOOD PRODUCT (INLINE PAGE) ==================== -->
+        <section id="view-add-product" class="app-view" aria-labelledby="add-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="add-view-heading" class="section-heading" data-i18n="add_heading">Add Food Product</h2>
+              <p class="section-subtitle" data-i18n="add_subtitle">Register a new food item into inventory. Expiry days, status, and FEFO priority update automatically.</p>
+            </div>
+          </div>
+
+          <div class="add-view-layout">
+            <div class="card form-card">
+              <form id="inline-product-form" class="product-form" novalidate>
+                <div class="form-grid">
+                  <div class="field form-span-2">
+                    <label for="inline-name"><span data-i18n="label_product_name">Product Name</span> <span aria-hidden="true">*</span></label>
+                    <input type="text" id="inline-name" name="name" required placeholder="e.g., Organic Whole Milk, Fresh Spinach" data-i18n-placeholder="placeholder_product_name" data-error="inline-name-error">
+                    <div id="inline-name-error" class="error-msg" data-i18n="err_product_name">Error: Please enter a product name.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-category"><span data-i18n="label_category">Category</span> <span aria-hidden="true">*</span></label>
+                    <select id="inline-category" name="category" required data-error="inline-category-error">
+                      <option value="" data-i18n="opt_select_category">Select category</option>
+                      <option value="Dairy" data-i18n="cat_Dairy">Dairy</option>
+                      <option value="Fruits" data-i18n="cat_Fruits">Fruits</option>
+                      <option value="Vegetables" data-i18n="cat_Vegetables">Vegetables</option>
+                      <option value="Bakery" data-i18n="cat_Bakery">Bakery</option>
+                      <option value="Poultry & Meat" data-i18n="cat_Poultry & Meat">Poultry &amp; Meat</option>
+                      <option value="Eggs & Protein" data-i18n="cat_Eggs & Protein">Eggs &amp; Protein</option>
+                      <option value="Pantry" data-i18n="cat_Pantry">Pantry</option>
+                      <option value="Beverages" data-i18n="cat_Beverages">Beverages</option>
+                      <option value="Snacks & Confectionery" data-i18n="cat_Snacks & Confectionery">Snacks &amp; Confectionery</option>
+                      <option value="Frozen" data-i18n="cat_Frozen">Frozen</option>
+                    </select>
+                    <div id="inline-category-error" class="error-msg" data-i18n="err_category">Error: Please select a food category.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-storage"><span data-i18n="label_storage">Storage Location</span> <span aria-hidden="true">*</span></label>
+                    <select id="inline-storage" name="storageLocation" required data-error="inline-storage-error">
+                      <option value="" data-i18n="opt_select_location">Select location</option>
+                      <option value="Refrigerator" data-i18n="loc_Refrigerator">Refrigerator</option>
+                      <option value="Crisper Drawer" data-i18n="loc_Crisper Drawer">Crisper Drawer</option>
+                      <option value="Freezer" data-i18n="loc_Freezer">Freezer</option>
+                      <option value="Pantry" data-i18n="loc_Pantry">Pantry</option>
+                      <option value="Countertop" data-i18n="loc_Countertop">Countertop</option>
+                    </select>
+                    <div id="inline-storage-error" class="error-msg" data-i18n="err_storage">Error: Please choose a storage location.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-quantity"><span data-i18n="label_quantity">Quantity</span> <span aria-hidden="true">*</span></label>
+                    <input type="number" id="inline-quantity" name="quantity" min="0.1" step="0.1" required value="1" data-error="inline-quantity-error">
+                    <div id="inline-quantity-error" class="error-msg" data-i18n="err_quantity">Error: Enter a valid quantity greater than 0.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-unit"><span data-i18n="label_unit">Unit</span> <span aria-hidden="true">*</span></label>
+                    <input type="text" id="inline-unit" name="unit" required value="pcs" placeholder="pcs, Liters, kg, loaves" data-i18n-placeholder="placeholder_unit" data-error="inline-unit-error">
+                    <div id="inline-unit-error" class="error-msg" data-i18n="err_unit">Error: Please specify a unit (e.g., pcs, Liters).</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-purchase-date"><span data-i18n="label_purchase_date">Purchase Date</span> <span aria-hidden="true">*</span></label>
+                    <input type="date" id="inline-purchase-date" name="purchaseDate" required data-error="inline-purchase-error">
+                    <div id="inline-purchase-error" class="error-msg" data-i18n="err_purchase_date">Error: Select the purchase date.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-expiry-date"><span data-i18n="label_expiry_date">Expiry Date</span> <span aria-hidden="true">*</span></label>
+                    <div class="date-ocr-row">
+                      <input type="date" id="inline-expiry-date" name="expiryDate" required data-error="inline-expiry-error">
+                      <button type="button" class="btn btn-sm btn-secondary ocr-upload-btn" data-ocr-target="inline" title="Read printed expiry date from package photo" data-i18n="btn_ocr_photo">OCR Photo</button>
+                    </div>
+                    <div id="inline-expiry-error" class="error-msg" data-i18n="err_expiry_date">Error: Select the printed expiry date.</div>
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-price" data-i18n="label_unit_price">Estimated Unit Price</label>
+                    <input type="number" id="inline-price" name="unitPrice" min="0" step="0.01" value="3.50" placeholder="0.00">
+                  </div>
+
+                  <div class="field">
+                    <label for="inline-threshold" data-i18n="label_low_threshold">Low Stock Threshold</label>
+                    <input type="number" id="inline-threshold" name="lowStockThreshold" min="0" step="0.5" value="2">
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="reset" class="btn btn-secondary" data-i18n="btn_clear_form">Clear Form</button>
+                  <button type="submit" class="btn btn-primary" data-i18n="btn_register_product">Register Food Product</button>
+                </div>
+              </form>
+            </div>
+
+            <aside class="card architecture-note-card">
+              <h3 data-i18n="tips_heading">Smart Shelf-Life Tips</h3>
+              <ul class="tips-list">
+                <li data-i18n="tip_fefo">FEFO Tracking: Adding accurate expiry dates automatically ranks items in the First Expiry, First Out queue.</li>
+                <li data-i18n="tip_value">Value Tracking: Unit price x quantity feeds your Total Inventory Value and Waste Saved analytics.</li>
+                <li data-i18n="tip_db">Cloud Sync Ready: Submissions pass through InventoryService and synchronize across devices.</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: QR / BARCODE SCANNER ==================== -->
+        <section id="view-scanner" class="app-view" aria-labelledby="scanner-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="scanner-view-heading" class="section-heading" data-i18n="scanner_heading">QR / Barcode Scanner Module</h2>
+              <p class="section-subtitle" data-i18n="scanner_subtitle">Scan a real food barcode or QR code with your camera to identify the product live via Open Food Facts, then capture its printed expiry date.</p>
+            </div>
+            <span class="module-status-pill" id="scanner-engine-pill" data-i18n="scanner_pill_default">Live Camera &bull; Open Food Facts API</span>
+          </div>
+
+          <div class="scanner-layout">
+            <div class="card scanner-viewport-card">
+              <div class="scanner-frame" id="scanner-frame" aria-label="Barcode scanner preview">
+                <video id="scanner-video" class="scanner-video" autoplay playsinline muted hidden></video>
+
+                <div id="scanner-overlay" class="scanner-overlay" hidden aria-hidden="true">
+                  <div class="scanner-reticle"></div>
+                  <span class="scanner-live-badge" id="scanner-live-badge">Live Camera &bull; Scanning</span>
+                </div>
+
+                <div id="scanner-placeholder" class="scanner-placeholder">
+                  <svg class="scanner-svg" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+                    <rect x="10" y="12" width="4" height="56" fill="#15803D"/>
+                    <rect x="18" y="12" width="2" height="56" fill="#15803D"/>
+                    <rect x="24" y="12" width="6" height="56" fill="#15803D"/>
+                    <rect x="34" y="12" width="3" height="56" fill="#15803D"/>
+                    <rect x="42" y="12" width="5" height="56" fill="#15803D"/>
+                    <rect x="52" y="12" width="2" height="56" fill="#15803D"/>
+                    <rect x="58" y="12" width="7" height="56" fill="#15803D"/>
+                    <rect x="70" y="12" width="3" height="56" fill="#15803D"/>
+                    <rect x="78" y="12" width="4" height="56" fill="#15803D"/>
+                    <rect x="86" y="12" width="6" height="56" fill="#15803D"/>
+                    <rect x="96" y="12" width="2" height="56" fill="#15803D"/>
+                    <rect x="102" y="12" width="8" height="56" fill="#15803D"/>
+                  </svg>
+                  <p class="scanner-hint" id="scanner-placeholder-text" data-i18n="scanner_placeholder">Camera is off. Click &ldquo;Start Camera&rdquo; to scan a product barcode or QR code.</p>
+                </div>
+              </div>
+
+              <div class="scanner-controls">
+                <button type="button" class="btn btn-sm btn-primary" id="start-camera-btn" data-i18n="btn_start_camera">Start Camera</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="stop-camera-btn" disabled data-i18n="btn_stop_camera">Stop Camera</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="switch-camera-btn" disabled data-i18n="btn_switch_camera">Switch Camera</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="scan-again-btn" hidden data-i18n="btn_scan_again">Scan Again</button>
+              </div>
+
+              <div id="scanner-status-banner" class="scanner-status-banner" role="status" aria-live="polite" hidden></div>
+
+              <form id="barcode-lookup-form" class="barcode-manual-form">
+                <label for="barcode-input" data-i18n="label_manual_barcode">Enter Barcode Number (Live Open Food Facts Lookup)</label>
+                <div class="barcode-input-row">
+                  <input type="text" id="barcode-input" name="barcode" inputmode="numeric" placeholder="e.g., 3017620422003" autocorrect="off" autocapitalize="none" spellcheck="false">
+                  <button type="submit" class="btn btn-primary" id="barcode-lookup-btn" data-i18n="btn_lookup_api">Lookup API</button>
+                </div>
+              </form>
+
+              <div class="demo-barcode-bar" aria-label="Quick demo barcodes">
+                <span class="detail-label" data-i18n="demo_barcodes_label">Quick Demo Barcodes (Click to simulate scan &amp; autofill form):</span>
+                <div class="demo-barcode-chips">
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012001"><code>8901012001</code> <span data-i18n="demo_8901012001">Fresh Milk</span></button>
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012002"><code>8901012002</code> <span data-i18n="demo_8901012002">Red Apples</span></button>
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012003"><code>8901012003</code> <span data-i18n="demo_8901012003">Whole Wheat Bread</span></button>
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012004"><code>8901012004</code> <span data-i18n="demo_8901012004">Greek Yogurt</span></button>
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012005"><code>8901012005</code> <span data-i18n="demo_8901012005">Chicken Breast</span></button>
+                  <button type="button" class="demo-barcode-btn" data-demo-barcode="8901012006"><code>8901012006</code> <span data-i18n="demo_8901012006">Farm Fresh Eggs</span></button>
+                </div>
+              </div>
+
+              <div id="scanner-result-box" class="scanner-result" hidden></div>
+            </div>
+
+            <div class="card scanner-identification-card" id="scanner-identification-card">
+              <h3 data-i18n="id_card_heading">Live Product Identification &amp; Expiry Capture</h3>
+              <p class="card-subtitle" data-i18n="id_card_subtitle">Real product data is retrieved from Open Food Facts. Enter or OCR-scan the printed expiry date from the physical package.</p>
+
+              <div id="scanner-idle-state" class="scanner-idle-box">
+                <p data-i18n="id_card_idle">Point your camera at a product barcode (EAN-13, EAN-8, UPC-A, UPC-E, CODE-128, CODE-39, ITF, or QR code) or look up a barcode number to retrieve live product details.</p>
+              </div>
+
+              <div id="scanner-identified-panel" hidden>
+                <div class="identified-product-header">
+                  <div class="identified-image-wrap" id="identified-image-wrap">
+                    <img id="identified-product-img" alt="" hidden>
+                    <div id="identified-fallback-svg" class="identified-fallback-svg"></div>
+                  </div>
+                  <div class="identified-meta">
+                    <div class="badge-row" style="margin-bottom: 0.35rem;">
+                      <span class="category-tag" id="identified-category-tag">Category</span>
+                      <span class="api-source-tag" id="identified-barcode-tag">Barcode</span>
+                    </div>
+                    <h4 id="identified-product-name" class="identified-title">Product Name</h4>
+                    <p id="identified-brand" class="identified-sub"></p>
+                    <p id="identified-packaging" class="identified-sub"></p>
+                  </div>
+                </div>
+
+                <div id="identified-ingredients-box" class="identified-ingredients" hidden>
+                  <span class="detail-label" data-i18n="label_ingredients">Ingredients</span>
+                  <p id="identified-ingredients-text"></p>
+                </div>
+
+                <form id="scanner-save-form" class="product-form" novalidate>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="scan-quantity"><span data-i18n="label_stock_qty">Stock Quantity</span> <span aria-hidden="true">*</span></label>
+                      <input type="number" id="scan-quantity" name="quantity" min="0.1" step="0.1" required value="1" data-error="scan-quantity-error">
+                      <div id="scan-quantity-error" class="error-msg" data-i18n="err_quantity">Error: Enter quantity greater than 0.</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="scan-unit"><span data-i18n="label_unit">Unit</span> <span aria-hidden="true">*</span></label>
+                      <input type="text" id="scan-unit" name="unit" required value="pcs" data-error="scan-unit-error">
+                      <div id="scan-unit-error" class="error-msg" data-i18n="err_unit">Error: Enter unit (e.g., pcs, g, ml).</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="scan-storage"><span data-i18n="label_storage">Storage Location</span> <span aria-hidden="true">*</span></label>
+                      <select id="scan-storage" name="storageLocation" required data-error="scan-storage-error">
+                        <option value="Refrigerator" data-i18n="loc_Refrigerator">Refrigerator</option>
+                        <option value="Crisper Drawer" data-i18n="loc_Crisper Drawer">Crisper Drawer</option>
+                        <option value="Freezer" data-i18n="loc_Freezer">Freezer</option>
+                        <option value="Pantry" data-i18n="loc_Pantry">Pantry</option>
+                        <option value="Countertop" data-i18n="loc_Countertop">Countertop</option>
+                      </select>
+                      <div id="scan-storage-error" class="error-msg" data-i18n="err_storage">Error: Select storage location.</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="scan-price" data-i18n="label_unit_price">Estimated Unit Price</label>
+                      <input type="number" id="scan-price" name="unitPrice" min="0" step="0.01" value="0.00">
+                    </div>
+
+                    <div class="field">
+                      <label for="scan-purchase-date"><span data-i18n="label_purchase_date">Purchase Date</span> <span aria-hidden="true">*</span></label>
+                      <input type="date" id="scan-purchase-date" name="purchaseDate" required data-error="scan-purchase-error">
+                      <div id="scan-purchase-error" class="error-msg" data-i18n="err_purchase_date">Error: Select purchase date.</div>
+                    </div>
+
+                    <div class="field">
+                      <label for="scan-expiry-date"><span data-i18n="label_printed_expiry">Printed Expiry Date</span> <span aria-hidden="true">*</span></label>
+                      <input type="date" id="scan-expiry-date" name="expiryDate" required data-error="scan-expiry-error">
+                      <div id="scan-expiry-error" class="error-msg" data-i18n="err_expiry_date">Error: Enter or OCR-scan the printed expiry date.</div>
+                    </div>
+                  </div>
+
+                  <div class="ocr-capture-bar">
+                    <span class="hint" data-i18n="ocr_bar_hint">Read printed expiry date using OCR:</span>
+                    <div class="ocr-btn-group">
+                      <button type="button" class="btn btn-sm btn-secondary" id="ocr-camera-btn" disabled data-i18n="btn_ocr_camera">Snap Camera (OCR)</button>
+                      <button type="button" class="btn btn-sm btn-secondary ocr-upload-btn" data-ocr-target="scanner" data-i18n="btn_ocr_upload">Upload Label Photo (OCR)</button>
+                    </div>
+                    <p id="scanner-ocr-status" class="ocr-status-text" hidden></p>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="scan-open-full-modal-btn" data-i18n="btn_edit_all_fields">Edit All Fields</button>
+                    <button type="submit" class="btn btn-primary" data-i18n="btn_save_inventory">Save to Inventory</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: EXPIRY NOTIFICATIONS ==================== -->
+        <section id="view-notifications" class="app-view" aria-labelledby="notifications-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="notifications-view-heading" class="section-heading" data-i18n="notifications_heading">Expiry Notifications</h2>
+              <p class="section-subtitle" data-i18n="notifications_subtitle">Automated real-time monitoring for expired items, near-expiry stock, and low-inventory warnings.</p>
+            </div>
+          </div>
+
+          <div class="notifications-grid" id="notifications-list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: ANALYTICS AND REPORTS ==================== -->
+        <section id="view-analytics" class="app-view" aria-labelledby="analytics-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="analytics-view-heading" class="section-heading" data-i18n="analytics_heading">Analytics &amp; AI/ML Waste Prediction</h2>
+              <p class="section-subtitle" data-i18n="analytics_subtitle">Data analytics on expiry distribution, category value, waste minimization metrics, and ML spoilage risk scoring.</p>
+            </div>
+          </div>
+
+          <div class="analytics-grid" id="analytics-container">
+            <!-- Populated dynamically with SVG charts & ML prediction table -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 7: SETTINGS ==================== -->
+        <section id="view-settings" class="app-view" aria-labelledby="settings-view-heading" hidden>
+          <div class="view-header-row">
+            <div>
+              <h2 id="settings-view-heading" class="section-heading" data-i18n="settings_heading">System Settings &amp; Architecture Controls</h2>
+              <p class="section-subtitle" data-i18n="settings_subtitle">Configure expiry alert thresholds, currency formatting, cloud sync, and mobile PWA settings.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card">
+              <h3 data-i18n="settings_thresholds_title">Monitoring Thresholds</h3>
+              <form id="settings-form" class="product-form">
+                <div class="field">
+                  <label for="setting-near-expiry-days" data-i18n="label_near_expiry_days">Near Expiry Warning Window (Days)</label>
+                  <input type="number" id="setting-near-expiry-days" name="nearExpiryDays" min="1" max="30" value="3">
+                  <span class="hint" data-i18n="hint_near_expiry_days">Products expiring within this many days are highlighted in Yellow.</span>
+                </div>
+                <div class="field">
+                  <label for="setting-currency" data-i18n="label_currency">Display Currency Symbol</label>
+                  <select id="setting-currency" name="currency">
+                    <option value="$">USD ($)</option>
+                    <option value="₹">INR (₹)</option>
+                    <option value="€">EUR (€)</option>
+                    <option value="£">GBP (£)</option>
+                  </select>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" data-i18n="btn_save_prefs">Save Preferences</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="settings_sync_title">Cloud Sync, Database &amp; Export</h3>
+              <p class="card-subtitle" id="db-engine-status">Checking database sync status...</p>
+              <div class="settings-actions-stack">
+                <button type="button" class="btn btn-primary" id="sync-cloud-btn" data-i18n="btn_sync_now">Sync Now</button>
+                <button type="button" class="btn btn-secondary" id="export-json-btn" data-i18n="btn_export_json">Export Inventory JSON (ML Dataset)</button>
+                <button type="button" class="btn btn-danger-outline" id="clear-inventory-btn" data-i18n="btn_clear_inventory">Clear All Inventory Data</button>
+              </div>
+            </div>
+
+            <div class="card" id="pwa-install-card">
+              <h3 data-i18n="settings_pwa_title">Install App (PWA — Android &amp; Desktop)</h3>
+              <p class="card-subtitle" id="pwa-install-status">Install FreshGuard AI on your Android home screen or laptop for full-screen standalone access and offline app shell caching.</p>
+              <div class="settings-actions-stack">
+                <button type="button" class="btn btn-primary" id="settings-install-btn" disabled data-i18n="install_app">Install App</button>
+              </div>
+            </div>
+
+            <div class="card" id="network-access-card">
+              <h3 data-i18n="settings_network_title">Wi-Fi &amp; Mobile Network Access</h3>
+              <p class="card-subtitle" data-i18n="settings_network_sub">Open these URLs on your laptop or on an Android phone connected to the same Wi-Fi network:</p>
+              <div class="network-url-list">
+                <div class="network-url-row">
+                  <span class="detail-label" data-i18n="label_laptop_url">Laptop (Localhost)</span>
+                  <code id="network-laptop-url">http://localhost:8765/</code>
+                </div>
+                <div class="network-url-row">
+                  <span class="detail-label" data-i18n="label_android_url">Android Phone (Same Wi-Fi)</span>
+                  <code id="network-android-url">Detecting Wi-Fi IP...</code>
+                </div>
+              </div>
+              <div class="settings-actions-stack">
+                <button type="button" class="btn btn-secondary" id="copy-lan-url-btn" disabled data-i18n="btn_copy_lan">Copy Android Wi-Fi URL</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <button type="button" class="bottom-nav-item is-active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-view="inventory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+      <span data-i18n="nav_bottom_inventory">Inventory</span>
+    </button>
+    <button type="button" class="bottom-nav-item bottom-nav-add" id="mobile-add-btn" aria-label="Add Food Product" data-i18n-aria-label="add_food_product">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span data-i18n="nav_bottom_add">Add</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-view="notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span data-i18n="nav_bottom_alerts">Alerts</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-view="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span data-i18n="nav_bottom_analytics">Analytics</span>
+    </button>
+  </nav>
+
+  <!-- Sidebar mobile backdrop -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+  <!-- Native Accessible Modal Dialog: Add / Edit Food Product -->
+  <dialog id="product-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-header">
+      <h1 id="dialog-title" data-i18n="dialog_add_title">Add Food Product</h1>
+      <button type="button" class="icon-btn" id="dialog-close-btn" aria-label="Close dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form id="modal-product-form" class="product-form" novalidate>
+      <input type="hidden" id="modal-product-id" name="id" value="">
+
+      <div class="form-grid">
+        <div class="field form-span-2">
+          <label for="modal-name"><span data-i18n="label_product_name">Product Name</span> <span aria-hidden="true">*</span></label>
+          <input type="text" id="modal-name" name="name" required autofocus placeholder="e.g., Fresh Milk, Apples, Whole Wheat Bread" data-i18n-placeholder="placeholder_product_name" data-error="modal-name-error">
+          <div id="modal-name-error" class="error-msg" data-i18n="err_product_name">Error: Please enter a food product name.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-category"><span data-i18n="label_category">Category</span> <span aria-hidden="true">*</span></label>
+          <select id="modal-category" name="category" required data-error="modal-category-error">
+            <option value="" data-i18n="opt_select_category">Select category</option>
+            <option value="Dairy" data-i18n="cat_Dairy">Dairy</option>
+            <option value="Fruits" data-i18n="cat_Fruits">Fruits</option>
+            <option value="Vegetables" data-i18n="cat_Vegetables">Vegetables</option>
+            <option value="Bakery" data-i18n="cat_Bakery">Bakery</option>
+            <option value="Poultry & Meat" data-i18n="cat_Poultry & Meat">Poultry &amp; Meat</option>
+            <option value="Eggs & Protein" data-i18n="cat_Eggs & Protein">Eggs &amp; Protein</option>
+            <option value="Pantry" data-i18n="cat_Pantry">Pantry</option>
+            <option value="Beverages" data-i18n="cat_Beverages">Beverages</option>
+            <option value="Snacks & Confectionery" data-i18n="cat_Snacks & Confectionery">Snacks &amp; Confectionery</option>
+            <option value="Frozen" data-i18n="cat_Frozen">Frozen</option>
+          </select>
+          <div id="modal-category-error" class="error-msg" data-i18n="err_category">Error: Please select a category.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-storage"><span data-i18n="label_storage">Storage Location</span> <span aria-hidden="true">*</span></label>
+          <select id="modal-storage" name="storageLocation" required data-error="modal-storage-error">
+            <option value="" data-i18n="opt_select_location">Select location</option>
+            <option value="Refrigerator" data-i18n="loc_Refrigerator">Refrigerator</option>
+            <option value="Crisper Drawer" data-i18n="loc_Crisper Drawer">Crisper Drawer</option>
+            <option value="Freezer" data-i18n="loc_Freezer">Freezer</option>
+            <option value="Pantry" data-i18n="loc_Pantry">Pantry</option>
+            <option value="Countertop" data-i18n="loc_Countertop">Countertop</option>
+          </select>
+          <div id="modal-storage-error" class="error-msg" data-i18n="err_storage">Error: Please choose a storage location.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-quantity"><span data-i18n="label_available_qty">Available Quantity</span> <span aria-hidden="true">*</span></label>
+          <input type="number" id="modal-quantity" name="quantity" min="0.1" step="0.1" required value="1" data-error="modal-quantity-error">
+          <div id="modal-quantity-error" class="error-msg" data-i18n="err_quantity">Error: Enter a quantity greater than 0.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-unit"><span data-i18n="label_unit">Unit</span> <span aria-hidden="true">*</span></label>
+          <input type="text" id="modal-unit" name="unit" required value="pcs" placeholder="Liters, kg, pcs, packs" data-i18n-placeholder="placeholder_unit" data-error="modal-unit-error">
+          <div id="modal-unit-error" class="error-msg" data-i18n="err_unit">Error: Please enter a measurement unit.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-purchase-date"><span data-i18n="label_purchase_date">Purchase Date</span> <span aria-hidden="true">*</span></label>
+          <input type="date" id="modal-purchase-date" name="purchaseDate" required data-error="modal-purchase-error">
+          <div id="modal-purchase-error" class="error-msg" data-i18n="err_purchase_date">Error: Select the purchase date.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-expiry-date"><span data-i18n="label_expiry_date">Expiry Date</span> <span aria-hidden="true">*</span></label>
+          <div class="date-ocr-row">
+            <input type="date" id="modal-expiry-date" name="expiryDate" required data-error="modal-expiry-error">
+            <button type="button" class="btn btn-sm btn-secondary ocr-upload-btn" data-ocr-target="modal" title="Read printed expiry date from package photo" data-i18n="btn_ocr_photo">OCR Photo</button>
+          </div>
+          <div id="modal-expiry-error" class="error-msg" data-i18n="err_expiry_date">Error: Select the printed expiry date.</div>
+        </div>
+
+        <div class="field">
+          <label for="modal-price" data-i18n="label_unit_price">Estimated Unit Price</label>
+          <input type="number" id="modal-price" name="unitPrice" min="0" step="0.01" value="4.00" placeholder="0.00">
+        </div>
+
+        <div class="field">
+          <label for="modal-threshold" data-i18n="label_low_threshold">Low Stock Alert At</label>
+          <input type="number" id="modal-threshold" name="lowStockThreshold" min="0" step="0.5" value="2">
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" id="dialog-cancel-btn" data-i18n="btn_cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="dialog-submit-btn" data-i18n="btn_save_product">Save Product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Accessible Modal Dialog: Delete Confirmation -->
+  <dialog id="confirm-dialog" class="dialog-sm" closedby="any" aria-labelledby="confirm-title">
+    <h1 id="confirm-title" data-i18n="confirm_delete_title">Delete Food Product?</h1>
+    <p id="confirm-message" class="confirm-text">Are you sure you want to remove this product from inventory?</p>
+    <form method="dialog" class="dialog-footer">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus data-i18n="btn_cancel">Cancel</button>
+      <button type="submit" value="delete" class="btn btn-danger" data-i18n="btn_confirm_delete">Delete Product</button>
+    </form>
+  </dialog>
+
+  <!-- Hidden file input for OCR Expiry Date Photo Capture -->
+  <input type="file" id="ocr-file-input" accept="image/*" capture="environment" class="visually-hidden">
+
+  <!-- Toast Notification & Polite Screen Reader Live Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "smart-food-expiry-prediction-system",
+  "version": "1.0.0",
+  "description": "Smart Food Expiry Prediction and Waste Minimization System — PWA with live barcode/QR scanning, Open Food Facts API, OCR expiry capture, and FEFO prioritization.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "start:https": "node server.js --https",
+    "cert": "powershell -ExecutionPolicy Bypass -File scripts/generate-https-cert.ps1"
+  }
+}
